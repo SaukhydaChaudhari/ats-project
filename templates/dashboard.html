@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HireAxis · Recruitment OS</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0d0f;--bg2:#111115;--bg3:#18181e;--bg4:#1e1e26;--border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);--red:#e84040;--green:#10b981;--blue:#3b82f6;--purple:#8b5cf6;--amber:#f59e0b;--text:#f0f0f5;--text2:#9090a0;--text3:#606070;--font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;}
+body::before{content:'';position:fixed;top:-30%;left:-10%;width:500px;height:500px;background:radial-gradient(circle,rgba(232,64,64,0.06) 0%,transparent 70%);pointer-events:none;z-index:0;}
+body::after{content:'';position:fixed;bottom:-20%;right:-10%;width:400px;height:400px;background:radial-gradient(circle,rgba(59,130,246,0.04) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.shell{display:flex;height:100vh;position:relative;z-index:1;}
+
+/* SIDEBAR */
+.sidebar{width:215px;min-width:215px;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:20px 0;}
+.logo{padding:0 16px 20px;border-bottom:1px solid var(--border);margin-bottom:8px;}
+.logo-row{display:flex;align-items:center;gap:11px;}
+.logo-icon{width:58px;height:58px;background:linear-gradient(135deg,#e84040,#ff6b35);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;color:#fff;letter-spacing:-0.5px;animation:logoGlow 3s ease-in-out infinite;flex-shrink:0;}
+@keyframes logoGlow{0%,100%{box-shadow:0 0 20px rgba(232,64,64,0.3)}50%{box-shadow:0 0 40px rgba(255,107,53,0.6),0 0 60px rgba(232,64,64,0.2)}}
+.logo-name{font-size:33px;font-weight:700;background:linear-gradient(90deg,#ff6b35,#e84040,#ff6b35);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmerText 3s linear infinite;}
+@keyframes shimmerText{0%{background-position:0% 50%}100%{background-position:200% 50%}}
+.logo-sub{font-size:9px;color:var(--red);opacity:0.65;letter-spacing:2px;text-transform:uppercase;font-family:var(--mono);margin-top:1px;}
+.nav{padding:4px 8px;flex:1;}
+.nav-group{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:10px 8px 4px;font-family:var(--mono);}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:13px;color:var(--text2);margin-bottom:1px;transition:all .25s cubic-bezier(.34,1.56,.64,1);position:relative;}
+.nav-item:hover{background:var(--bg3);color:var(--text);transform:translateX(4px);}
+.nav-item.active{background:rgba(232,64,64,0.12);color:var(--text);font-weight:500;}
+.nav-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:16px;background:linear-gradient(180deg,#ff6b35,#e84040);border-radius:0 2px 2px 0;}
+.nav-icon{width:15px;height:15px;flex-shrink:0;opacity:.65;transition:opacity .2s;}
+.nav-item.active .nav-icon,.nav-item:hover .nav-icon{opacity:1;}
+.nav-badge{margin-left:auto;background:rgba(232,64,64,.15);color:var(--red);font-size:10px;font-family:var(--mono);padding:1px 6px;border-radius:4px;transition:all .3s;}
+.btn-new{margin:14px 8px 4px;background:linear-gradient(135deg,#e84040,#ff6b35,#e84040);background-size:200% 200%;color:#fff;border:none;border-radius:8px;padding:9px 14px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;animation:gradientShift 3s ease infinite;display:flex;align-items:center;gap:6px;box-shadow:0 4px 14px rgba(232,64,64,0.35);width:calc(100% - 16px);transition:transform .2s,box-shadow .2s;}
+.btn-new:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(232,64,64,0.5);}
+@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.sidebar-footer{padding:14px 16px 0;border-top:1px solid var(--border);margin-top:auto;}
+.user-row{display:flex;align-items:center;gap:9px;}
+.user-av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--red),#ff6b35);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;}
+.user-name{font-size:12px;font-weight:500;}
+.user-role{font-size:10px;color:var(--text3);}
+
+/* MAIN */
+.main{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);background:rgba(17,17,21,0.85);backdrop-filter:blur(12px);position:sticky;top:0;z-index:5;}
+.page-title{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:livePulse 2s infinite;}
+@keyframes livePulse{0%{box-shadow:0 0 0 0 rgba(16,185,129,0.5);transform:scale(1)}70%{box-shadow:0 0 0 8px rgba(16,185,129,0);transform:scale(1.15)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0);transform:scale(1)}}
+.topbar-right{display:flex;align-items:center;gap:8px;}
+.search-box{display:flex;align-items:center;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 11px;width:190px;transition:all .3s;}
+.search-box:focus-within{border-color:rgba(232,64,64,0.3);width:220px;box-shadow:0 0 0 3px rgba(232,64,64,0.07);}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:var(--font);font-size:12px;width:100%;}
+.search-box input::placeholder{color:var(--text3);}
+.icon-btn{width:30px;height:30px;background:var(--bg3);border:1px solid var(--border);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);transition:all .2s;}
+.icon-btn:hover{background:var(--bg4);color:var(--text);border-color:var(--border2);}
+.content{padding:22px 24px;flex:1;}
+
+/* METRIC CARDS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.mc{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;}
+.mc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:0;transition:.3s;}
+.mc:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 12px 30px rgba(0,0,0,.4);}
+.mc:hover::after{opacity:1;}
+.mc-red::after{background:linear-gradient(90deg,var(--red),#ff6b35,transparent);}
+.mc-green::after{background:linear-gradient(90deg,var(--green),transparent);}
+.mc-blue::after{background:linear-gradient(90deg,var(--blue),transparent);}
+.mc-amber::after{background:linear-gradient(90deg,var(--amber),transparent);}
+.mc:nth-child(1){animation:fadeUp .4s .05s both,float1 5s 1s ease-in-out infinite;}
+.mc:nth-child(2){animation:fadeUp .4s .10s both,float2 5s 1.3s ease-in-out infinite;}
+.mc:nth-child(3){animation:fadeUp .4s .15s both,float1 5s 1.6s ease-in-out infinite;}
+.mc:nth-child(4){animation:fadeUp .4s .20s both,float2 5s 1.9s ease-in-out infinite;}
+@keyframes float1{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes float2{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.m-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:1.5px;font-family:var(--mono);margin-bottom:8px;}
+.m-value{font-size:30px;font-weight:700;font-family:var(--mono);letter-spacing:-1px;line-height:1;margin-bottom:4px;}
+.m-sub{font-size:11px;color:var(--text3);}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:22px;}
+.grid3{display:grid;grid-template-columns:3fr 2fr;gap:14px;margin-bottom:22px;}
+
+/* CARD */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;transition:border-color .3s,box-shadow .3s;}
+.card:hover{border-color:rgba(232,64,64,0.15);box-shadow:0 0 30px rgba(232,64,64,0.05);}
+.card-head{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.card-title{font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;}
+.cdot{width:5px;height:5px;border-radius:50%;}
+.btn-sm{background:var(--bg3);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:5px 10px;font-size:11px;font-family:var(--font);cursor:pointer;transition:all .2s;}
+.btn-sm:hover{background:var(--bg4);color:var(--text);}
+.btn-red-sm{background:rgba(232,64,64,.12);border-color:rgba(232,64,64,.25);color:var(--red);}
+.btn-red-sm:hover{background:rgba(232,64,64,.2);}
+
+/* STATUS PILLS */
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--mono);padding:3px 8px;border-radius:4px;font-weight:500;white-space:nowrap;}
+.pill::before{content:'';width:4px;height:4px;border-radius:50%;background:currentColor;}
+.p-applied{background:rgba(59,130,246,.12);color:var(--blue);}
+.p-screening{background:rgba(245,158,11,.12);color:var(--amber);}
+.p-interview{background:rgba(139,92,246,.12);color:var(--purple);}
+.p-offer{background:rgba(16,185,129,.12);color:var(--green);}
+.p-rejected{background:rgba(232,64,64,.12);color:var(--red);}
+.p-hired{background:rgba(52,211,153,.15);color:#34d399;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+th{text-align:left;padding:10px 16px;font-size:10px;color:var(--text3);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;border-bottom:1px solid var(--border);}
+td{padding:11px 16px;font-size:12px;border-bottom:1px solid rgba(255,255,255,.03);color:var(--text2);transition:color .2s;}
+tr{transition:background .2s;}
+tr:hover td{background:rgba(255,255,255,.02);color:var(--text);}
+tr:last-child td{border-bottom:none;}
+tbody tr{animation:fadeUp .3s both;}
+tbody tr:nth-child(1){animation-delay:.03s}
+tbody tr:nth-child(2){animation-delay:.06s}
+tbody tr:nth-child(3){animation-delay:.09s}
+tbody tr:nth-child(4){animation-delay:.12s}
+tbody tr:nth-child(5){animation-delay:.15s}
+tbody tr:nth-child(6){animation-delay:.18s}
+.td-name{font-weight:500;color:var(--text);display:flex;align-items:center;gap:8px;}
+.td-bold{font-weight:500;color:var(--text);}
+.td-mono{font-family:var(--mono);font-size:11px;}
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0;}
+.act-btn{background:none;border:1px solid var(--border);color:var(--text3);border-radius:5px;padding:3px 8px;font-size:10px;cursor:pointer;font-family:var(--mono);transition:all .2s;}
+.act-btn:hover{border-color:var(--red);color:var(--red);}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:4px;transition:color .2s;}
+.del-btn:hover{color:var(--red);}
+.status-sel{background:var(--bg3);border:1px solid var(--border);color:var(--text2);font-family:var(--mono);font-size:10px;padding:3px 6px;border-radius:5px;cursor:pointer;outline:none;transition:border-color .2s;}
+.status-sel:hover{border-color:var(--border2);}
+
+/* FUNNEL */
+.funnel{padding:18px;}
+.f-item{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.f-label{font-size:11px;color:var(--text2);width:72px;flex-shrink:0;font-family:var(--mono);}
+.f-track{flex:1;background:var(--bg3);border-radius:4px;height:22px;overflow:hidden;}
+.f-bar{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:11px;font-family:var(--mono);font-weight:600;color:rgba(255,255,255,.9);width:0%;transition:width 1.2s cubic-bezier(.34,1.56,.64,1);}
+.f-pct{font-size:10px;color:var(--text3);width:32px;text-align:right;font-family:var(--mono);}
+
+/* DONUT */
+.donut-wrap{display:flex;align-items:center;gap:18px;padding:18px;}
+.legend{flex:1;}
+.leg-item{display:flex;align-items:center;gap:7px;margin-bottom:9px;cursor:default;transition:transform .2s;}
+.leg-item:hover{transform:translateX(3px);}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.leg-label{font-size:11px;color:var(--text2);flex:1;}
+.leg-val{font-size:11px;font-family:var(--mono);font-weight:600;}
+
+/* JOBS GRID */
+.jobs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:16px;}
+.jc{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;}
+.jc::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),#ff6b35);transform:scaleX(0);transform-origin:left;transition:.3s;}
+.jc:hover{border-color:var(--border2);transform:translateY(-4px);box-shadow:0 10px 24px rgba(0,0,0,.3);}
+.jc:hover::after{transform:scaleX(1);}
+.jc:nth-child(1){animation:fadeUp .3s .05s both}
+.jc:nth-child(2){animation:fadeUp .3s .10s both}
+.jc:nth-child(3){animation:fadeUp .3s .15s both}
+.jc:nth-child(4){animation:fadeUp .3s .20s both}
+.jc:nth-child(5){animation:fadeUp .3s .25s both}
+.jc:nth-child(6){animation:fadeUp .3s .30s both}
+.jc-title{font-size:13px;font-weight:600;margin-bottom:3px;}
+.jc-company{font-size:11px;color:var(--text3);margin-bottom:8px;}
+.jc-loc{font-size:10px;color:var(--text2);font-family:var(--mono);margin-bottom:9px;}
+.jc-foot{display:flex;align-items:center;justify-content:space-between;}
+.jc-count{font-size:10px;color:var(--text3);font-family:var(--mono);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(6px);z-index:100;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .25s;}
+.overlay.open{opacity:1;pointer-events:all;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:14px;padding:26px;width:460px;max-width:92vw;transform:translateY(20px) scale(.97);transition:transform .3s cubic-bezier(.34,1.56,.64,1);box-shadow:0 40px 80px rgba(0,0,0,.6),0 0 60px rgba(232,64,64,0.07);}
+.overlay.open .modal{transform:translateY(0) scale(1);}
+.modal-title{font-size:15px;font-weight:600;margin-bottom:3px;}
+.modal-sub{font-size:12px;color:var(--text3);margin-bottom:20px;}
+.tabs{display:flex;gap:3px;background:var(--bg3);border-radius:8px;padding:3px;margin-bottom:20px;}
+.tab{flex:1;padding:7px;border:none;background:none;color:var(--text3);font-family:var(--font);font-size:12px;border-radius:6px;cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--bg2);color:var(--text);font-weight:500;}
+.fg{margin-bottom:14px;}
+.fl{font-size:10px;color:var(--text2);font-family:var(--mono);letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;display:block;}
+.fi,.fs{width:100%;background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:var(--font);font-size:13px;padding:9px 12px;border-radius:7px;outline:none;transition:border-color .2s,box-shadow .2s;}
+.fi:focus,.fs:focus{border-color:rgba(232,64,64,0.5);box-shadow:0 0 0 3px rgba(232,64,64,0.08);}
+.fs{cursor:pointer;appearance:none;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;}
+.btn-cancel{background:none;border:1px solid var(--border);color:var(--text2);border-radius:7px;padding:8px 16px;font-family:var(--font);font-size:13px;cursor:pointer;transition:all .2s;}
+.btn-cancel:hover{border-color:var(--border2);color:var(--text);}
+.btn-submit{background:linear-gradient(135deg,#e84040,#ff6b35);border:none;color:#fff;border-radius:7px;padding:8px 20px;font-family:var(--font);font-size:13px;font-weight:500;cursor:pointer;box-shadow:0 4px 12px rgba(232,64,64,0.35);transition:all .2s;}
+.btn-submit:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(232,64,64,0.5);}
+.err{background:rgba(232,64,64,.1);border:1px solid rgba(232,64,64,.25);color:var(--red);border-radius:6px;padding:8px 12px;font-size:12px;margin-bottom:12px;display:none;}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--bg3);border:1px solid var(--green);color:var(--text);border-radius:10px;padding:12px 18px;font-size:12px;font-weight:500;z-index:200;opacity:0;pointer-events:none;display:flex;align-items:center;gap:9px;min-width:230px;box-shadow:0 8px 28px rgba(0,0,0,.4);}
+.toast.show{animation:toastBounce .4s cubic-bezier(.34,1.56,.64,1) forwards;}
+@keyframes toastBounce{from{opacity:0;transform:translateY(20px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+/* EMPTY */
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px;color:var(--text3);text-align:center;}
+.empty-ico{font-size:28px;margin-bottom:10px;opacity:.5;}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.f1{animation:fadeUp .4s .05s both}
+.f2{animation:fadeUp .4s .10s both}
+.f3{animation:fadeUp .4s .15s both}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:rgba(232,64,64,0.3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:rgba(232,64,64,0.5)}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-row">
+        <div class="logo-icon">HA</div>
+        <div>
+          <div class="logo-name">HireAxis</div>
+          <div class="logo-sub">Recruitment OS · v1.0</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-new" onclick="openModal('job')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      New Job Post
+    </button>
+
+    <nav class="nav">
+      <div class="nav-group">Menu</div>
+      <div class="nav-item active" onclick="go('dashboard',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="go('jobs',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+        Jobs
+        <span class="nav-badge" id="nb-jobs">0</span>
+      </div>
+      <div class="nav-item" onclick="go('candidates',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Candidates
+        <span class="nav-badge" id="nb-cands">0</span>
+      </div>
+      <div class="nav-item" onclick="go('applications',this)">
+        <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        Applications
+        <span class="nav-badge" id="nb-apps">0</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-row">
+        <div class="user-av">HR</div>
+        <div>
+          <div class="user-name">HR Admin</div>
+          <div class="user-role">Recruiter · HireAxis</div>
+            <a href="/logout/" style="font-size:10px;color:var(--red);font-family:var(--mono);text-decoration:none;margin-top:6px;display:block;opacity:0.7;">⎋ Logout</a>  
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-title">
+        <div class="live-dot"></div>
+        <span id="heading">HireAxis Dashboard</span>
+      </div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:.4"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" placeholder="Search candidates, jobs…" oninput="search(this.value)">
+        </div>
+        <div class="icon-btn" onclick="loadAll()" title="Refresh">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </div>
+      </div>
+    </div>
+
+    <div id="v-dashboard"    class="content"></div>
+    <div id="v-jobs"         class="content" style="display:none"></div>
+    <div id="v-candidates"   class="content" style="display:none"></div>
+    <div id="v-applications" class="content" style="display:none"></div>
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="bgClose(event)">
+  <div class="modal">
+    <div class="tabs" id="modal-tabs">
+      <button class="tab active" onclick="switchTab('job')">Job</button>
+      <button class="tab" onclick="switchTab('candidate')">Candidate</button>
+      <button class="tab" onclick="switchTab('application')">Application</button>
+    </div>
+    <div class="err" id="err"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="t-icon">✓</span>
+  <span id="t-msg">Done</span>
+</div>
+
+<script>
+let D = { jobs:[], candidates:[], applications:[], analytics:{jobs:0,candidates:0,applications:0,status_counts:{}} };
+let curView = 'dashboard';
+let curTab  = 'job';
+
+const SL = {applied:'Applied',screening:'Screening',interview:'Interview',offer:'Offer',hired:'Hired',rejected:'Rejected'};
+const SC = {applied:'#3b82f6',screening:'#f59e0b',interview:'#8b5cf6',offer:'#10b981',hired:'#34d399',rejected:'#e84040'};
+const AVC = ['#e84040','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ff6b35','#06b6d4'];
+
+async function GET(url) {
+  try { const r=await fetch(url); return await r.json(); } catch { return null; }
+}
+async function POST(url, body) {
+  try {
+    const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return await r.json();
+  } catch { return null; }
+}
+async function DEL(url) {
+  try { const r=await fetch(url,{method:'DELETE'}); return await r.json(); } catch { return null; }
+}
+
+async function loadAll() {
+  const [j,c,a,an] = await Promise.all([
+    GET('/api/jobs/'), GET('/api/candidates/'),
+    GET('/api/applications/'), GET('/api/analytics/')
+  ]);
+  D.jobs         = j  || [];
+  D.candidates   = c  || [];
+  D.applications = a  || [];
+  D.analytics    = an || {jobs:0,candidates:0,applications:0,status_counts:{}};
+  document.getElementById('nb-jobs').textContent  = D.jobs.length;
+  document.getElementById('nb-cands').textContent = D.candidates.length;
+  document.getElementById('nb-apps').textContent  = D.applications.length;
+  renderView(curView);
+}
+
+function go(name, el) {
+  document.querySelectorAll('.nav-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+  ['dashboard','jobs','candidates','applications'].forEach(v=>{
+    document.getElementById('v-'+v).style.display = v===name?'block':'none';
+  });
+  const titles={dashboard:'HireAxis Dashboard',jobs:'Job Postings',candidates:'Candidates',applications:'Applications'};
+  document.getElementById('heading').textContent = titles[name];
+  curView = name;
+  renderView(name);
+}
+
+function renderView(name) {
+  if(name==='dashboard')       renderDashboard();
+  else if(name==='jobs')       renderJobs();
+  else if(name==='candidates') renderCandidates();
+  else if(name==='applications') renderApplications();
+}
+
+function pill(s) { return `<span class="pill p-${s||'applied'}">${SL[s]||s}</span>`; }
+function avColor(n) { let h=0; for(let c of(n||'?')) h=(h*31+c.charCodeAt(0))%AVC.length; return AVC[Math.abs(h)]; }
+function initials(n) { if(!n) return '?'; const p=n.trim().split(' '); return (p[0][0]+(p[1]?p[1][0]:'')).toUpperCase(); }
+function appCount(jid) { return D.applications.filter(a=>a.job_id===jid).length; }
+function animCount(id, val) {
+  const el=document.getElementById(id); if(!el) return;
+  let n=0; const step=Math.max(1,Math.floor(val/20));
+  const t=setInterval(()=>{ n=Math.min(n+step,val); el.textContent=n; if(n>=val) clearInterval(t); },40);
+}
+
+function renderDashboard() {
+  const el=document.getElementById('v-dashboard');
+  const sc=D.analytics.status_counts||{};
+  const tot=D.applications.length||1;
+
+  const fd=[
+    {label:'Applied',   count:D.applications.length, color:'#3b82f6'},
+    {label:'Screening', count:sc.screening||0,        color:'#f59e0b'},
+    {label:'Interview', count:sc.interview||0,         color:'#8b5cf6'},
+    {label:'Offer',     count:sc.offer||0,             color:'#10b981'},
+    {label:'Hired',     count:sc.hired||0,             color:'#34d399'},
+  ];
+  const maxF=Math.max(...fd.map(f=>f.count),1);
+  const topJobs=[...D.jobs].map(j=>({...j,apps:appCount(j.id)})).sort((a,b)=>b.apps-a.apps).slice(0,5);
+  const maxJ=Math.max(...topJobs.map(j=>j.apps),1);
+  const recent=[...D.applications].slice(-6).reverse();
+
+  el.innerHTML=`
+  <div class="metrics f1">
+    <div class="mc mc-red" onclick="go('jobs',null)">
+      <div class="m-label">Open Jobs</div>
+      <div class="m-value" id="mv-j">0</div>
+      <div class="m-sub">Active postings</div>
+    </div>
+    <div class="mc mc-green" onclick="go('candidates',null)">
+      <div class="m-label">Candidates</div>
+      <div class="m-value" id="mv-c">0</div>
+      <div class="m-sub">Talent pool</div>
+    </div>
+    <div class="mc mc-blue" onclick="go('applications',null)">
+      <div class="m-label">Applications</div>
+      <div class="m-value" id="mv-a">0</div>
+      <div class="m-sub">Total submitted</div>
+    </div>
+    <div class="mc mc-amber">
+      <div class="m-label">Hired</div>
+      <div class="m-value">${sc.hired||0}</div>
+      <div class="m-sub">${D.applications.length>0?Math.round((sc.hired||0)/D.applications.length*100):0}% hire rate</div>
+    </div>
+  </div>
+
+  <div class="grid3 f2">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><div class="cdot" style="background:var(--blue)"></div>Hiring Funnel</div>
+        <button class="btn-sm btn-red-sm" onclick="openModal('application')">+ Add Application</button>
+      </div>
+      <div class="funnel">
+        ${fd.map(f=>`
+          <div class="f-item">
+            <div class="f-label">${f.label}</div>
+            <div class="f-track"><div class="f-bar" data-w="${Math.round(f.count/maxF*100)}" style="background:${f.color}">${f.count}</div></div>
+            <div class="f-pct">${Math.round(f.count/tot*100)}%</div>
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="cdot" style="background:var(--amber)"></div>By Status</div></div>
+      <div class="donut-wrap">
+        <svg width="90" height="90" viewBox="0 0 100 100" style="flex-shrink:0">${makeDonut(sc)}</svg>
+        <div class="legend">
+          ${Object.entries(SC).map(([s,c])=>`
+            <div class="leg-item">
+              <div class="leg-dot" style="background:${c}"></div>
+              <div class="leg-label">${SL[s]}</div>
+              <div class="leg-val" style="color:${c}">${sc[s]||0}</div>
+            </div>`).join('')}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid2 f3">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title"><div class="cdot" style="background:var(--red)"></div>Recent Applications</div>
+        <button class="btn-sm" onclick="go('applications',null)">View All →</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>Candidate</th><th>Job</th><th>Status</th></tr></thead>
+          <tbody>
+            ${recent.length ? recent.map(a=>{
+              const col=avColor(a.candidate_name||'?');
+              return `<tr>
+                <td><span class="td-name"><span class="av" style="background:${col}22;color:${col}">${initials(a.candidate_name)}</span>${a.candidate_name||'–'}</span></td>
+                <td><span class="td-bold">${a.job_title||'–'}</span></td>
+                <td>${pill(a.status)}</td>
+              </tr>`;
+            }).join('') : `<tr><td colspan="3"><div class="empty"><div class="empty-ico">📄</div>No applications yet</div></td></tr>`}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><div class="cdot" style="background:var(--green)"></div>Top Jobs</div></div>
+      <div style="padding:16px">
+        ${topJobs.length ? topJobs.map(j=>`
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+            <div style="font-size:11px;color:var(--text2);width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${j.title}</div>
+            <div style="flex:1;background:var(--bg3);border-radius:4px;height:16px;overflow:hidden">
+              <div style="width:${Math.round(j.apps/maxJ*100)}%;background:linear-gradient(90deg,#e84040,#ff6b35);height:100%;display:flex;align-items:center;padding-left:6px;font-size:10px;font-family:var(--mono);color:rgba(255,255,255,.9);font-weight:600;min-width:18px;transition:width 1s ease">${j.apps}</div>
+            </div>
+          </div>`).join('') : `<div class="empty"><div class="empty-ico">📊</div>Post jobs to see data</div>`}
+      </div>
+    </div>
+  </div>`;
+
+  animCount('mv-j', D.analytics.jobs);
+  animCount('mv-c', D.analytics.candidates);
+  animCount('mv-a', D.analytics.applications);
+  setTimeout(()=>document.querySelectorAll('.f-bar').forEach(b=>b.style.width=b.dataset.w+'%'), 80);
+}
+
+function makeDonut(sc) {
+  const data=Object.entries(SC).map(([s,c])=>({s,c,v:sc[s]||0}));
+  const total=data.reduce((a,b)=>a+b.v,0)||1;
+  let angle=-Math.PI/2, paths='';
+  data.forEach(d=>{
+    if(!d.v) return;
+    const sw=(d.v/total)*Math.PI*2;
+    const [cx,cy,r,ir]=[50,50,38,25];
+    const x1=cx+r*Math.cos(angle),y1=cy+r*Math.sin(angle);
+    const x2=cx+r*Math.cos(angle+sw),y2=cy+r*Math.sin(angle+sw);
+    const xi1=cx+ir*Math.cos(angle),yi1=cy+ir*Math.sin(angle);
+    const xi2=cx+ir*Math.cos(angle+sw),yi2=cy+ir*Math.sin(angle+sw);
+    const lg=sw>Math.PI?1:0;
+    paths+=`<path d="M${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 ${lg},1 ${x2.toFixed(1)},${y2.toFixed(1)} L${xi2.toFixed(1)},${yi2.toFixed(1)} A${ir},${ir} 0 ${lg},0 ${xi1.toFixed(1)},${yi1.toFixed(1)} Z" fill="${d.c}" opacity=".85"/>`;
+    angle+=sw;
+  });
+  return paths+`<text x="50" y="46" text-anchor="middle" fill="#f0f0f5" font-size="13" font-family="JetBrains Mono" font-weight="600">${total}</text><text x="50" y="58" text-anchor="middle" fill="#606070" font-size="8" font-family="JetBrains Mono">total</text>`;
+}
+
+function renderJobs() {
+  const el=document.getElementById('v-jobs');
+  el.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px" class="f1">
+    <div>
+      <div style="font-size:18px;font-weight:600;margin-bottom:2px">${D.jobs.length} Job Postings</div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">Active positions on HireAxis</div>
+    </div>
+    <button class="btn-new" style="margin:0;width:auto" onclick="openModal('job')">+ Post New Job</button>
+  </div>
+  <div class="jobs-grid f2">
+    ${D.jobs.length ? D.jobs.map(j=>`
+      <div class="jc">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:2px">
+          <div class="jc-title">${j.title}</div>
+          <button class="del-btn" onclick="delJob(${j.id})">✕</button>
+        </div>
+        <div class="jc-company">${j.company}</div>
+        <div class="jc-loc">📍 ${j.location}</div>
+        <div class="jc-foot">
+          <span class="jc-count">${appCount(j.id)} applications</span>
+          <button class="act-btn" onclick="openModal('application')">+ Apply</button>
+        </div>
+      </div>`).join('')
+    : `<div class="empty f1" style="grid-column:1/-1"><div class="empty-ico">📋</div><div style="margin-bottom:12px">No jobs posted yet</div><button class="btn-new" style="margin:0;width:auto" onclick="openModal('job')">Post First Job</button></div>`}
+  </div>`;
+}
+
+function renderCandidates() {
+  const el=document.getElementById('v-candidates');
+  el.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px" class="f1">
+    <div>
+      <div style="font-size:18px;font-weight:600;margin-bottom:2px">${D.candidates.length} Candidates</div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">Your HireAxis talent pool</div>
+    </div>
+    <button class="btn-new" style="margin:0;width:auto" onclick="openModal('candidate')">+ Add Candidate</button>
+  </div>
+  <div class="card f2">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Name</th><th>Email</th><th>Applications</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+          ${D.candidates.length ? D.candidates.map(c=>{
+            const apps=D.applications.filter(a=>a.candidate_id===c.id);
+            const latest=apps[apps.length-1];
+            const col=avColor(c.name);
+            return `<tr>
+              <td><span class="td-name"><span class="av" style="background:${col}22;color:${col}">${initials(c.name)}</span>${c.name}</span></td>
+              <td class="td-mono" style="color:var(--text3)">${c.email}</td>
+              <td class="td-mono">${apps.length}</td>
+              <td>${latest?pill(latest.status):'<span style="color:var(--text3);font-size:11px">No apps</span>'}</td>
+              <td style="display:flex;gap:6px">
+                <button class="act-btn" onclick="openModal('application')">+ Apply</button>
+                <button class="del-btn" onclick="delCandidate(${c.id})">✕</button>
+              </td>
+            </tr>`;
+          }).join('') : `<tr><td colspan="5"><div class="empty"><div class="empty-ico">👥</div>No candidates yet</div></td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function renderApplications(list) {
+  const el=document.getElementById('v-applications');
+  const apps=list||D.applications;
+  el.innerHTML=`
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px" class="f1">
+    <div>
+      <div style="font-size:18px;font-weight:600;margin-bottom:2px">${apps.length} Applications</div>
+      <div style="font-size:11px;color:var(--text3);font-family:var(--mono)">All submissions on HireAxis</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <select id="sf" class="btn-sm" style="font-family:var(--font)" onchange="filterApps()">
+        <option value="">All Statuses</option>
+        ${Object.entries(SL).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}
+      </select>
+      <button class="btn-new" style="margin:0;width:auto" onclick="openModal('application')">+ New</button>
+    </div>
+  </div>
+  <div class="card f2">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Candidate</th><th>Job</th><th>Company</th><th>Status</th><th>Update</th><th></th></tr></thead>
+        <tbody id="apps-body">${appRows(apps)}</tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+function appRows(apps) {
+  if(!apps.length) return `<tr><td colspan="7"><div class="empty"><div class="empty-ico">📄</div>No applications found</div></td></tr>`;
+  return apps.map(a=>{
+    const col=avColor(a.candidate_name||'?');
+    return `<tr>
+      <td class="td-mono" style="color:var(--text3)">#${a.id}</td>
+      <td><span class="td-name"><span class="av" style="background:${col}22;color:${col}">${initials(a.candidate_name)}</span>${a.candidate_name||'–'}</span></td>
+      <td><span class="td-bold">${a.job_title||'–'}</span></td>
+      <td style="color:var(--text3)">${a.job_company||'–'}</td>
+      <td>${pill(a.status)}</td>
+      <td><select class="status-sel" onchange="updateStatus(${a.id},this.value)">
+        ${Object.entries(SL).map(([v,l])=>`<option value="${v}"${a.status===v?' selected':''}>${l}</option>`).join('')}
+      </select></td>
+      <td><button class="del-btn" onclick="delApp(${a.id})">✕</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function filterApps() {
+  const val=document.getElementById('sf').value;
+  const filtered=val?D.applications.filter(a=>a.status===val):D.applications;
+  document.getElementById('apps-body').innerHTML=appRows(filtered);
+}
+
+function search(q) {
+  if(!q.trim()) { renderView(curView); return; }
+  q=q.toLowerCase();
+  const hits=D.applications.filter(a=>
+    (a.candidate_name||'').toLowerCase().includes(q)||
+    (a.job_title||'').toLowerCase().includes(q)||
+    (a.job_company||'').toLowerCase().includes(q)
+  );
+  go('applications',null);
+  setTimeout(()=>{ const b=document.getElementById('apps-body'); if(b) b.innerHTML=appRows(hits); },10);
+}
+
+async function updateStatus(id, status) {
+  const res=await POST(`/api/applications/status/${id}/`,{status});
+  if(res&&res.id) {
+    const a=D.applications.find(x=>x.id===id);
+    if(a) a.status=status;
+    recompute();
+    toast(`Status → ${SL[status]}`);
+  } else toast('Update failed',true);
+}
+
+async function delJob(id) {
+  if(!confirm('Delete this job and its applications?')) return;
+  const res=await DEL(`/api/jobs/delete/${id}/`);
+  if(res) { D.jobs=D.jobs.filter(j=>j.id!==id); D.applications=D.applications.filter(a=>a.job_id!==id); recompute(); toast('Job deleted'); renderView(curView); }
+}
+async function delCandidate(id) {
+  if(!confirm('Delete this candidate?')) return;
+  const res=await DEL(`/api/candidates/delete/${id}/`);
+  if(res) { D.candidates=D.candidates.filter(c=>c.id!==id); D.applications=D.applications.filter(a=>a.candidate_id!==id); recompute(); toast('Candidate deleted'); renderView(curView); }
+}
+async function delApp(id) {
+  if(!confirm('Delete this application?')) return;
+  const res=await DEL(`/api/applications/delete/${id}/`);
+  if(res) { D.applications=D.applications.filter(a=>a.id!==id); recompute(); toast('Application deleted'); renderApplications(); }
+}
+
+function recompute() {
+  const sc={};
+  D.applications.forEach(a=>{ sc[a.status]=(sc[a.status]||0)+1; });
+  D.analytics={jobs:D.jobs.length,candidates:D.candidates.length,applications:D.applications.length,status_counts:sc};
+  document.getElementById('nb-jobs').textContent  = D.jobs.length;
+  document.getElementById('nb-cands').textContent = D.candidates.length;
+  document.getElementById('nb-apps').textContent  = D.applications.length;
+}
+
+function openModal(tab) {
+  curTab=tab;
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('err').style.display='none';
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['job','candidate','application'][i]===tab));
+  buildModal(tab);
+}
+function switchTab(tab) {
+  curTab=tab;
+  document.getElementById('err').style.display='none';
+  document.querySelectorAll('.tab').forEach((t,i)=>t.classList.toggle('active',['job','candidate','application'][i]===tab));
+  buildModal(tab);
+}
+function buildModal(tab) {
+  const el=document.getElementById('modal-body');
+  if(tab==='job') {
+    el.innerHTML=`
+      <div class="modal-title">Post New Job</div>
+      <div class="modal-sub">Add a position to HireAxis pipeline</div>
+      <div class="fg"><label class="fl">Job Title</label><input class="fi" id="f-title" placeholder="e.g. Senior Developer"></div>
+      <div class="form-row">
+        <div class="fg"><label class="fl">Company</label><input class="fi" id="f-company" placeholder="Company name"></div>
+        <div class="fg"><label class="fl">Location</label><input class="fi" id="f-location" placeholder="City or Remote"></div>
+      </div>
+      <div class="modal-foot"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="submitJob()">Post Job →</button></div>`;
+  } else if(tab==='candidate') {
+    el.innerHTML=`
+      <div class="modal-title">Add Candidate</div>
+      <div class="modal-sub">Add to your HireAxis talent pool</div>
+      <div class="fg"><label class="fl">Full Name</label><input class="fi" id="f-name" placeholder="e.g. Priya Sharma"></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="f-email" type="email" placeholder="email@example.com"></div>
+      <div class="modal-foot"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="submitCandidate()">Add Candidate →</button></div>`;
+  } else {
+    el.innerHTML=`
+      <div class="modal-title">New Application</div>
+      <div class="modal-sub">Link a candidate to a job on HireAxis</div>
+      <div class="fg"><label class="fl">Candidate</label>
+        <select class="fs" id="f-cid"><option value="">Select candidate…</option>${D.candidates.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select></div>
+      <div class="fg"><label class="fl">Job</label>
+        <select class="fs" id="f-jid"><option value="">Select job…</option>${D.jobs.map(j=>`<option value="${j.id}">${j.title} — ${j.company}</option>`).join('')}</select></div>
+      <div class="fg"><label class="fl">Status</label>
+        <select class="fs" id="f-status">${Object.entries(SL).map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></div>
+      <div class="modal-foot"><button class="btn-cancel" onclick="closeModal()">Cancel</button><button class="btn-submit" onclick="submitApp()">Submit →</button></div>`;
+  }
+}
+function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+function bgClose(e) { if(e.target===document.getElementById('overlay')) closeModal(); }
+function showErr(msg) { const e=document.getElementById('err'); e.textContent=msg; e.style.display='block'; }
+
+async function submitJob() {
+  const title=document.getElementById('f-title')?.value?.trim();
+  const company=document.getElementById('f-company')?.value?.trim();
+  const location=document.getElementById('f-location')?.value?.trim();
+  if(!title||!company||!location) { showErr('Please fill all fields'); return; }
+  const res=await POST('/api/jobs/add/',{title,company,location});
+  if(!res||res.error) { showErr(res?.error||'Failed to add job'); return; }
+  D.jobs.push(res); recompute(); closeModal(); toast(`Job "${title}" posted!`); renderView(curView);
+}
+
+async function submitCandidate() {
+  const name=document.getElementById('f-name')?.value?.trim();
+  const email=document.getElementById('f-email')?.value?.trim();
+  if(!name||!email) { showErr('Please fill all fields'); return; }
+  const res=await POST('/api/candidates/add/',{name,email});
+  if(!res||res.error) { showErr(res?.error||'Failed to add candidate'); return; }
+  D.candidates.push(res); recompute(); closeModal(); toast(`Candidate "${name}" added!`); renderView(curView);
+}
+
+async function submitApp() {
+  const candidate_id=parseInt(document.getElementById('f-cid')?.value);
+  const job_id=parseInt(document.getElementById('f-jid')?.value);
+  const status=document.getElementById('f-status')?.value||'applied';
+  if(!candidate_id||!job_id) { showErr('Select a candidate and a job'); return; }
+  const res=await POST('/api/applications/add/',{candidate_id,job_id,status});
+  if(!res||res.error) { showErr(res?.error||'Failed'); return; }
+  D.applications.push(res); recompute(); closeModal(); toast('Application submitted!'); renderView(curView);
+}
+
+function toast(msg, isErr=false) {
+  const t=document.getElementById('toast');
+  const ic=document.getElementById('t-icon');
+  document.getElementById('t-msg').textContent=msg;
+  t.style.borderColor=isErr?'var(--red)':'var(--green)';
+  ic.style.color=isErr?'var(--red)':'var(--green)';
+  ic.textContent=isErr?'✗':'✓';
+  t.classList.remove('show');
+  void t.offsetWidth;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+loadAll();
+</script>
+</body>
+</html>
